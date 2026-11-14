@@ -47,6 +47,27 @@ button{cursor:pointer}
 .reg input{flex:1;min-width:140px;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface)}
 .regmsg{margin:10px 0 0;font-weight:600;min-height:1em}
 .regmsg.err{color:var(--no)}.regmsg.ok{color:var(--ok)}
+.ladbox{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px;padding:18px;border:1.5px solid var(--accent);border-radius:12px;background:var(--surface)}
+.ladbox b{font-size:18px}.ladbox p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:40ch}
+.ladbtns{display:flex;gap:8px}
+.lgrid{display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:start}
+.lgrid>div{min-width:0}
+.typebox .primary{flex:none}
+.rail{display:flex;flex-direction:column-reverse;gap:3px;padding:6px 8px;border-left:3px solid var(--line);border-right:3px solid var(--line);border-radius:4px;background:var(--surface);position:sticky;top:10px}
+.rung{height:17px;border-radius:3px;background:var(--soft);font-size:10px;line-height:17px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.rung.zb{margin-bottom:7px}
+.rung.done{background:var(--accent);color:#fff}
+.rung.now{outline:2px solid var(--accent);color:var(--ink);font-weight:700;background:var(--surface)}
+.lzone{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:14px;color:var(--muted)}
+.lzone b{color:var(--accent);font-size:16px}
+.timer{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;width:100%;background:var(--accent)}
+.timer.low i{background:var(--no)}
+.hearts{letter-spacing:2px;color:var(--no);font-size:17px}
+.hint-word{text-align:center;font-family:var(--serif);font-size:22px;letter-spacing:.12em;margin:-14px 0 18px;color:var(--muted);overflow-wrap:anywhere}
+.opts.six{grid-template-columns:1fr 1fr}
+@media (max-width:440px){.opts.six{grid-template-columns:1fr}.lgrid{grid-template-columns:44px 1fr;gap:10px}.rail{padding:5px}}
+.kindsw{display:flex;gap:8px;margin:0 0 12px}
 .namebox label{font-weight:600}
 .namebox input{flex:1;min-width:180px;max-width:280px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface)}
 .units{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -165,6 +186,7 @@ details.list summary{padding:14px 16px;cursor:pointer;font-weight:600}
   </fieldset>
   <fieldset><legend>문항 수</legend><div class="seg" id="countSeg"></div></fieldset>
   <button class="primary" id="startBtn">시험 시작</button>
+  <div class="ladbox"><div><b>단어 사다리</b><p>Part마다 랜덤 20개. 맞히면 한 칸씩 올라가고, 올라갈수록 어려워져요. 하트는 3개예요.</p></div><div class="ladbtns"><button class="primary" data-lp="1">Part 1</button><button class="primary" data-lp="2">Part 2</button></div></div>
   <details class="list"><summary>시험 전에 단어 목록 보기</summary><table class="wtable" id="wlist"></table></details>
 </section>
 
@@ -181,9 +203,46 @@ details.list summary{padding:14px 16px;cursor:pointer;font-weight:600}
   <p class="hint" id="hint"></p>
 </section>
 
+<section id="ladder" class="screen" aria-live="polite">
+  <div class="qtop"><span id="lInfo"></span><span><span class="hearts" id="lHearts"></span> <button class="quit" id="lQuit">그만하기</button></span></div>
+  <div class="lgrid">
+    <div class="rail" id="rail" aria-hidden="true"></div>
+    <div>
+      <div class="lzone"><span><b id="lFloor"></b> <span id="lZoneName"></span></span><span id="lSec"></span></div>
+      <div class="timer" id="lTimer"><i id="lTime"></i></div>
+      <div class="card">
+        <p class="prompt-k" id="lKind"></p>
+        <h2 class="word" id="lWord"></h2>
+        <p class="hint-word" id="lHint" hidden></p>
+        <div id="lBody"></div>
+        <div class="fb" id="lFb"></div>
+        <div class="nextrow"><button class="primary" id="lNext" hidden>다음</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lresult" class="screen">
+  <div class="sheet">
+    <div class="rhead"><div><h2 id="lrTitle"></h2><p id="lrSub"></p></div><div><p id="lrWhen" style="text-align:right"></p></div></div>
+    <div class="score"><span class="s" id="lrScore"></span><span class="of">/ 20칸</span><span class="pct" id="lrTime"></span></div>
+    <p class="msg" id="lrMsg"></p>
+    <div class="reg" id="lRegBox"><label for="lName">이름</label><input id="lName" maxlength="12" autocomplete="off" placeholder="이름을 적고 순위에 올리세요"><button class="primary" id="lRegBtn">순위에 올리기</button></div>
+    <p class="regmsg" id="lRegMsg"></p>
+    <div id="lrRank"></div>
+    <div id="lrWrong"></div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="lAgain">다시 도전</button>
+    <button class="ghost" id="lOther">다른 Part 도전</button>
+    <button class="ghost" data-go="home">단원 목록</button>
+  </div>
+</section>
+
 <section id="rank" class="screen" aria-labelledby="rankTitle">
   <button class="back" data-go="home">← 단원 목록</button>
   <header class="mast"><p class="book">올림포스 영어독해 · 고2</p><h1 id="rankTitle">단원별 순위</h1></header>
+  <div class="kindsw" id="rankKind"></div>
   <div class="tabs" id="rankTabs" role="tablist"></div>
   <div class="rankcard" id="rankBoard"></div>
   <p class="note" id="rankNote"></p>
@@ -826,6 +885,7 @@ const $=id=>document.getElementById(id);
 const st={unit:null,part:"all",mode:"en2ko",count:"20",items:[],i:0,answered:false,results:[],lastPool:[]};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const MODE_NAME={en2ko:"뜻 고르기",ko2en:"단어 고르기",type:"철자 쓰기"};
+function typedOk(val,it){if(isCorrectTyped(val,it.en))return true;const u=UNITS_P.find(x=>x.n===it.unit);return u.parts.flat().some(w=>w!==it&&w.ko===it.ko&&isCorrectTyped(val,w.en));}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.go==="home")renderHome();show(b.dataset.go);}));
@@ -833,7 +893,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 function twoStep(btn,label,armed,action){let on=false,t;btn.addEventListener("click",()=>{if(!on){on=true;btn.textContent=armed;clearTimeout(t);t=setTimeout(()=>{on=false;btn.textContent=label;},3000);return;}on=false;clearTimeout(t);btn.textContent=label;action();});}
 twoStep($("resetBtn"),"기록 리셋","한 번 더 누르면 리셋",()=>{UNITS_P.forEach(u=>{try{localStorage.removeItem("vt-best-"+u.n)}catch(e){}});try{localStorage.removeItem("vt-rank")}catch(e){}renderHome();});
 const PART_NAME=p=>p==="all"?"Part 1+2":"Part "+p;
-const MODE_SHORT={en2ko:"뜻 고르기",ko2en:"단어 고르기",type:"철자 쓰기"};
+const MODE_SHORT={en2ko:"뜻 고르기",ko2en:"단어 고르기",type:"철자 쓰기",ladder:"사다리"};
 const Rank={
   online:!!RANKING_URL,
   async list(unit){
@@ -853,16 +913,18 @@ function rankTable(rows,me,limit){
   const list=topRows(rows).slice(0,limit||50);
   return `<table class="ranktable"><thead><tr><th>순위</th><th>이름</th><th>점수</th><th>기록</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${me&&r.name===me?"me":""}"><td class="rk">${i+1}</td><td class="nm">${esc(r.name)}</td><td class="sc">${r.pct}점</td><td class="sm">${r.right}/${r.total}, ${fmtSec(r.sec)}<br>${esc(PART_NAME(r.part))} ${esc(MODE_SHORT[r.mode]||r.mode)}</td></tr>`).join("")}</tbody></table>`;
 }
-let rankUnit=5;
+let rankUnit=5,rankKind="exam";
 async function openRank(n){
-  rankUnit=n;const u=UNITS_P.find(x=>x.n===n);
+  rankUnit=n;const kindNow=rankKind;
+  $("rankKind").innerHTML=[["exam","시험 순위"],["ladder","사다리 순위"]].map(([k,l])=>`<button class="tab" style="--c:var(--ink)" aria-selected="${k===rankKind}" data-k="${k}">${l}</button>`).join("");
+  $("rankKind").querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{rankKind=b.dataset.k;openRank(rankUnit);}));const u=UNITS_P.find(x=>x.n===n);
   document.documentElement.style.setProperty("--accent",u.color);
   $("rankTabs").innerHTML=UNITS_P.map(x=>`<button class="tab" role="tab" style="--c:${x.color}" aria-selected="${x.n===n}" data-u="${x.n}">Unit ${x.n}</button>`).join("");
   $("rankTabs").querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>openRank(+b.dataset.u)));
   $("rankBoard").innerHTML='<p class="status">순위를 불러오는 중이에요.</p>';
-  $("rankNote").textContent=Rank.online?"같은 이름은 가장 높은 점수 하나만 보여요. 점수가 같으면 문항 수가 많은 사람, 그다음 빨리 푼 사람이 위로 가요.":"지금은 순위가 이 기기에만 저장돼요.";
+  $("rankNote").textContent=!Rank.online?"지금은 순위가 이 기기에만 저장돼요.":rankKind==="ladder"?"같은 이름은 가장 높이 올라간 기록 하나만 보여요. 높이가 같으면 빨리 끝낸 사람이 위로 가요.":"같은 이름은 가장 높은 점수 하나만 보여요. 점수가 같으면 문항 수가 많은 사람, 그다음 빨리 푼 사람이 위로 가요.";
   show("rank");
-  try{const rows=await Rank.list(n);if(rankUnit===n)$("rankBoard").innerHTML=rankTable(rows);}
+  try{const rows=await Rank.list(n);if(rankUnit===n&&rankKind===kindNow)$("rankBoard").innerHTML=rankKind==="ladder"?ladderBoard(rows):rankTable(rows.filter(r=>r.mode!=="ladder"));}
   catch(e){$("rankBoard").innerHTML='<p class="status">순위를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>';}
 }
 $("rankBtn").addEventListener("click",()=>openRank(rankUnit));
@@ -874,7 +936,7 @@ $("regBtn").addEventListener("click",async()=>{
   const e=st.lastEntry;if(!e)return;e.name=name;
   $("regBtn").disabled=true;$("regMsg").className="regmsg";$("regMsg").textContent="올리는 중이에요.";
   try{await Rank.add(e);$("regBox").hidden=true;$("regMsg").className="regmsg ok";$("regMsg").textContent=`${name} 이름으로 순위에 올렸어요.`;
-    try{const rows=await Rank.list(e.unit);$("rRank").innerHTML=`<p class="rtitle">Unit ${e.unit} 순위</p>`+rankTable(rows,name,10);}catch(_){}
+    try{const rows=(await Rank.list(e.unit)).filter(r=>r.mode!=="ladder");$("rRank").innerHTML=`<p class="rtitle">Unit ${e.unit} 순위</p>`+rankTable(rows,name,10);}catch(_){}
   }catch(err){$("regBtn").disabled=false;$("regMsg").className="regmsg err";$("regMsg").textContent="순위에 올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";}
 });
 
@@ -948,7 +1010,7 @@ function choose(k,opts){
 function checkTyped(){
   if(st.answered)return;const inp=$("tIn");const val=inp.value.trim();
   if(!val){inp.focus();$("fb").innerHTML=`<span class="w">답을 입력한 뒤 확인을 누르세요.</span>`;return;}
-  st.answered=true;const it=st.items[st.i];const ok=isCorrectTyped(val,it.en);
+  st.answered=true;const it=st.items[st.i];const ok=typedOk(val,it);
   inp.readOnly=true;inp.classList.add(ok?"right":"wrong");$("tBtn").disabled=true;
   record(it,ok,val);
   $("fb").innerHTML=ok?`<span class="r">정답!</span> <span class="ans">${esc(it.en)}</span>`:`<span class="w">틀렸어요.</span> 정답: <span class="ans">${esc(it.en)}</span>`;
@@ -989,6 +1051,134 @@ function finish(){
 }
 $("retryWrong").addEventListener("click",()=>startQuiz(shuffle(st.results.filter(r=>!r.ok).map(r=>r.it)),true));
 $("retryAll").addEventListener("click",()=>{let items=shuffle(st.lastPool);if(st.count!=="all")items=items.slice(0,+st.count);startQuiz(items);});
+/* ===== 단어 사다리 ===== */
+const ZONES=[
+ {from:1,to:5,floor:"1층",name:"뜻 고르기",kind:"en2ko",n:4,t:15},
+ {from:6,to:10,floor:"2층",name:"단어 고르기",kind:"ko2en",n:4,t:12},
+ {from:11,to:15,floor:"3층",name:"함정 주의 (6개 중)",kind:"ko2en",n:6,t:10,tricky:true},
+ {from:16,to:20,floor:"4층",name:"철자 쓰기",kind:"type",t:20}];
+const zoneFor=r=>ZONES.find(z=>r>=z.from&&r<=z.to);
+const L={};
+function ladderTable(rows,me,limit){
+  if(!rows.length)return '<p class="status">아직 기록이 없어요. 첫 번째로 도전해 보세요.</p>';
+  const list=topRows(rows).slice(0,limit||50);
+  return `<table class="ranktable"><thead><tr><th>순위</th><th>이름</th><th>높이</th><th>걸린 시간</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="${me&&r.name===me?"me":""}"><td class="rk">${i+1}</td><td class="nm">${esc(r.name)}</td><td class="sc">${r.right===20?"정상":r.right+"칸"}</td><td class="sm">${fmtSec(r.sec)}</td></tr>`).join("")}</tbody></table>`;
+}
+function ladderBoard(rows){
+  rows=rows.filter(r=>r.mode==="ladder");
+  return ["1","2"].map(p=>`<p class="rtitle" style="margin:14px 10px 4px">Part ${p}</p>`+ladderTable(rows.filter(r=>String(r.part)===p))).join("");
+}
+function simScore(a,b){const x=normEn(a.en),y=normEn(b.en);let s=0;if(x[0]===y[0])s+=3;if(x.slice(0,2)===y.slice(0,2))s+=2;if(x.slice(-3)===y.slice(-3))s+=1.5;s-=Math.abs(x.length-y.length)*.35;return s+Math.random()*.8;}
+function makeOptsN(item,unitPool,n,tricky){
+  const picked=[];
+  const take=pool=>{let c=pool.filter(x=>x!==item&&!clash(x,item));c=tricky?c.sort((a,b)=>simScore(b,item)-simScore(a,item)):shuffle(c);
+    for(const x of c){if(picked.length>=n-1)break;if(picked.some(p=>clash(p,x)))continue;picked.push(x);}};
+  take(unitPool);if(picked.length<n-1)take(ALL);
+  return shuffle([item,...picked]);
+}
+function spellHint(en){const w=en.replace(/~/g,"").trim();let first=true;return [...w].map(ch=>{if(/[a-z]/i.test(ch)){if(first){first=false;return ch;}return "_";}first=true;return ch===" "?" ":ch;}).join(" ");}
+function startLadder(part){
+  const u=st.unit;L.part=part;L.unit=u;
+  L.queue=shuffle(u.parts[part-1]).slice(0,20);
+  L.height=0;L.hearts=3;L.wrong=[];L.t0=Date.now();L.done=false;L.z=null;
+  document.documentElement.style.setProperty("--accent",u.color);
+  $("lInfo").textContent=`Unit ${u.n} Part ${part} 사다리`;
+  show("ladder");drawRail();ladderQ();
+}
+function drawRail(){
+  let h="";for(let r=1;r<=20;r++){h+=`<div class="rung${r<=L.height?" done":""}${r===L.height+1&&!L.done?" now":""}${[5,10,15].includes(r)?" zb":""}">${r}</div>`;}
+  $("rail").innerHTML=h;$("lHearts").textContent="♥".repeat(Math.max(0,L.hearts))+"♡".repeat(3-Math.max(0,L.hearts));
+}
+function stopTimer(){clearInterval(L.tick);clearTimeout(L.auto);}
+function ladderQ(){
+  stopTimer();
+  if(L.height>=20||L.hearts<=0)return ladderEnd();
+  const it=L.queue.shift();L.it=it;L.answered=false;L.opts=null;
+  const z=zoneFor(L.height+1);L.z=z;
+  $("lFloor").textContent=z.floor;$("lZoneName").textContent=z.name;
+  $("lFb").innerHTML="";$("lNext").hidden=true;$("lHint").hidden=true;
+  const w=$("lWord");
+  if(z.kind==="en2ko"){$("lKind").textContent="이 단어의 뜻은?";w.className="word en";w.textContent=it.en;}
+  else{$("lKind").textContent=z.kind==="type"?"이 뜻의 영어 단어를 쓰세요":"이 뜻의 영어 단어는?";w.className="word ko";w.textContent=it.ko;}
+  if(z.kind==="type"){
+    $("lHint").textContent=spellHint(it.en);$("lHint").hidden=false;
+    $("lBody").innerHTML=`<div class="typebox"><input id="lIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="영어 단어 입력" placeholder="영어로 입력"><button class="primary" id="lBtn">확인</button></div>`;
+    const inp=$("lIn");inp.focus();
+    $("lBtn").addEventListener("click",ladderTyped);
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();e.stopPropagation();if(!L.answered)ladderTyped();else ladderNext();}});
+  }else{
+    const opts=makeOptsN(it,L.unit.parts.flat(),z.n,z.tricky);L.opts=opts;
+    $("lBody").innerHTML=`<div class="opts${z.n===6?" six":""}">${opts.map((o,k)=>`<button class="opt ${z.kind==="ko2en"?"en":""}" data-k="${k}"><span class="k">${k+1}</span><span class="v">${esc(z.kind==="en2ko"?o.ko:o.en)}</span></button>`).join("")}</div>`;
+    $("lBody").querySelectorAll(".opt").forEach((b,k)=>b.addEventListener("click",()=>ladderPick(k)));
+  }
+  const end=Date.now()+z.t*1000;$("lTimer").classList.remove("low");
+  const upd=()=>{const left=Math.max(0,end-Date.now());$("lTime").style.width=(left/(z.t*1000)*100)+"%";$("lSec").textContent=Math.ceil(left/1000)+"초";$("lTimer").classList.toggle("low",left<3000);if(left<=0&&!L.answered)ladderResolve(false,"(시간 초과)");};
+  upd();L.tick=setInterval(upd,100);
+}
+function ladderPick(k){
+  if(L.answered||!L.opts)return;const it=L.it,z=L.z,o=L.opts[k],ok=o===it;
+  const btns=$("lBody").querySelectorAll(".opt");
+  btns.forEach((b,j)=>{b.disabled=true;if(L.opts[j]===it)b.classList.add("right");});
+  if(!ok)btns[k].classList.add("wrong");
+  ladderResolve(ok,z.kind==="en2ko"?o.ko:o.en);
+}
+function ladderTyped(){
+  if(L.answered)return;const inp=$("lIn"),val=inp.value.trim();
+  if(!val){inp.focus();return;}
+  const ok=typedOk(val,L.it);inp.readOnly=true;inp.classList.add(ok?"right":"wrong");$("lBtn").disabled=true;
+  ladderResolve(ok,val);
+}
+function ladderResolve(ok,mine){
+  if(L.answered)return;L.answered=true;clearInterval(L.tick);
+  const it=L.it,z=L.z;
+  if(ok){L.height++;}
+  else{L.hearts--;if(!L.wrong.some(w=>w.it===it))L.wrong.push({it,mine});L.queue.push(it);
+    $("lBody").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(L.opts&&L.opts[j]===it)b.classList.add("right");});
+    const inp=$("lIn");if(inp){inp.readOnly=true;inp.classList.add("wrong");$("lBtn").disabled=true;}}
+  drawRail();
+  const answer=z.kind==="en2ko"?it.ko:it.en;
+  const over=L.height>=20||L.hearts<=0;
+  $("lFb").innerHTML=ok?`<span class="r">정답! 한 칸 올라가요.</span>`:`<span class="w">${mine==="(시간 초과)"?"시간 초과!":"틀렸어요."}</span> 정답: <span class="ans">${esc(answer)}</span>`;
+  const b=$("lNext");
+  if(ok&&!over){L.auto=setTimeout(ladderNext,750);}
+  else{b.hidden=false;b.textContent=over?"결과 보기":"다음";if(z.kind!=="type")b.focus();}
+}
+function ladderNext(){if(!L.answered)return;clearTimeout(L.auto);ladderQ();}
+$("lNext").addEventListener("click",ladderNext);
+document.addEventListener("keydown",e=>{
+  if(!$("ladder").classList.contains("on")||!L.z)return;
+  if(L.z.kind!=="type"&&!L.answered&&/^[1-6]$/.test(e.key)&&+e.key<=L.z.n){ladderPick(+e.key-1);}
+  else if(e.key==="Enter"&&L.answered&&L.z.kind!=="type"&&document.activeElement!==$("lNext")){e.preventDefault();ladderNext();}
+});
+twoStep($("lQuit"),"그만하기","한 번 더 누르면 종료",()=>{stopTimer();ladderEnd();});
+function ladderEnd(){
+  stopTimer();L.done=true;drawRail();
+  const u=L.unit,sec=Math.round((Date.now()-L.t0)/1000),h=L.height;
+  $("lrTitle").textContent=`Unit ${u.n} ${u.title}`;$("lrSub").textContent=`Part ${L.part} 단어 사다리`;
+  const d=new Date();$("lrWhen").textContent=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  $("lrScore").textContent=h;$("lrTime").textContent=fmtSec(sec);
+  $("lrMsg").textContent=h===20?"정상까지 올라갔어요!":h>=15?"4층까지 왔어요. 철자만 조금 더!":h>=10?"절반 넘게 올라갔어요. 다시 도전해 봐요.":"틀린 단어를 보고 다시 도전해 봐요.";
+  L.entry={unit:u.n,right:h,total:20,pct:h*5,part:String(L.part),mode:"ladder",sec,at:Date.now()};
+  $("lName").value=store.get("vt-rname")||"";$("lRegBox").hidden=false;$("lRegBtn").disabled=false;
+  $("lRegMsg").className="regmsg";$("lRegMsg").textContent="";$("lrRank").innerHTML="";
+  $("lrWrong").innerHTML=L.wrong.length?`<p class="rtitle">틀린 단어 ${L.wrong.length}개</p><div class="tablewrap"><table class="rtable"><thead><tr><th>Part</th><th>단어</th><th>뜻</th><th>내 답</th></tr></thead><tbody>${L.wrong.map(r=>`<tr><td>${r.it.part}-${String(r.it.no).padStart(2,"0")}</td><td class="e">${esc(r.it.en)}</td><td>${esc(r.it.ko)}</td><td class="mine">${esc(r.mine)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="perfect">틀린 단어 없이 올라갔어요.</p>`;
+  $("lOther").textContent=`Part ${L.part===1?2:1} 도전`;
+  show("lresult");
+}
+$("lRegBtn").addEventListener("click",async()=>{
+  const name=$("lName").value.trim().slice(0,12);
+  if(!name){$("lRegMsg").className="regmsg err";$("lRegMsg").textContent="이름을 적어 주세요.";$("lName").focus();return;}
+  store.set("vt-rname",name);const e=L.entry;e.name=name;
+  $("lRegBtn").disabled=true;$("lRegMsg").className="regmsg";$("lRegMsg").textContent="올리는 중이에요.";
+  try{await Rank.add(e);$("lRegBox").hidden=true;$("lRegMsg").className="regmsg ok";$("lRegMsg").textContent=`${name} 이름으로 순위에 올렸어요.`;
+    try{const rows=(await Rank.list(e.unit)).filter(r=>r.mode==="ladder"&&String(r.part)===e.part);$("lrRank").innerHTML=`<p class="rtitle">Unit ${e.unit} Part ${e.part} 사다리 순위</p>`+ladderTable(rows,name,10);}catch(_){}
+  }catch(err){$("lRegBtn").disabled=false;$("lRegMsg").className="regmsg err";$("lRegMsg").textContent="순위에 올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";}
+});
+$("lAgain").addEventListener("click",()=>startLadder(L.part));
+$("lOther").addEventListener("click",()=>startLadder(L.part===1?2:1));
+document.querySelectorAll("[data-lp]").forEach(b=>b.addEventListener("click",()=>startLadder(+b.dataset.lp)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>stopTimer()));
+
 renderHome();
 })();
 </script>
